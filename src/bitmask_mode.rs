@@ -93,7 +93,6 @@ pub struct ImgSize(u32, u32);
 pub struct ImgScale(f32, f32);
 
 pub fn do_bitmask_mode(cli: app::BitmaskModeArgs) {
-
     let dry_run = cli.dry_run;
 
     if dry_run {
@@ -467,9 +466,9 @@ fn collapse_grey_to_color(
 /// Given an 8-bit number and a CollapseMode, return a new 8-bit number.
 ///
 /// This function is used to convert an indexed colour to a bitmasked colour.
-/// 
+///
 /// It can also pass the value through unchanged, in case of heatmap, or pass through.
-/// 
+///
 /// It can also skip the value entirely by returning 0.
 fn convert_color_value(value: u8, mode: &CollapseMode) -> u8 {
     match mode {
@@ -573,4 +572,107 @@ fn calculate_target_size_for_scaled_image(
             ((image.full_bbox.min_y as f32) / target_scale.1).round() as u32,
         ),
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    mod get_minimum_downscale {
+        use super::*;
+
+        #[test]
+        fn gets_minimum_downscale_from_three_different_values() {
+            let test_offsets = ImageOffsets {
+                red: ImageDownscalePosition {
+                    full_size: ImgSize(1000, 1000),
+                    full_bbox: BBox {
+                        min_x: 20,
+                        min_y: 20,
+                        max_x: 880,
+                        max_y: 880,
+                    },
+                    scaled_size: ImgSize(1000, 1000),
+                    scaled_offset: ImgSize(1000, 1000),
+                    scale: ImgScale(5.0, 5.0),
+                },
+                green: ImageDownscalePosition {
+                    full_size: ImgSize(1000, 1000),
+                    full_bbox: BBox {
+                        min_x: 20,
+                        min_y: 20,
+                        max_x: 880,
+                        max_y: 880,
+                    },
+                    scaled_size: ImgSize(1000, 1000),
+                    scaled_offset: ImgSize(1000, 1000),
+                    scale: ImgScale(2.5, 2.5),
+                },
+                blue: ImageDownscalePosition {
+                    full_size: ImgSize(1000, 1000),
+                    full_bbox: BBox {
+                        min_x: 20,
+                        min_y: 20,
+                        max_x: 880,
+                        max_y: 880,
+                    },
+                    scaled_size: ImgSize(1000, 1000),
+                    scaled_offset: ImgSize(1000, 1000),
+                    scale: ImgScale(1.2, 1.2),
+                },
+            };
+
+            let expected = ImgScale(1.2, 1.2);
+            let result = get_minimum_downscale(&test_offsets).unwrap();
+            assert_eq!(result.0, expected.0);
+            assert_eq!(result.1, expected.1);
+        }
+
+        #[test]
+        fn gets_minimum_downscale_when_all_scale_values_are_same() {
+            let test_offsets = ImageOffsets {
+                red: ImageDownscalePosition {
+                    full_size: ImgSize(1000, 1000),
+                    full_bbox: BBox {
+                        min_x: 20,
+                        min_y: 20,
+                        max_x: 880,
+                        max_y: 880,
+                    },
+                    scaled_size: ImgSize(1000, 1000),
+                    scaled_offset: ImgSize(1000, 1000),
+                    scale: ImgScale(1.2, 1.2),
+                },
+                green: ImageDownscalePosition {
+                    full_size: ImgSize(1000, 1000),
+                    full_bbox: BBox {
+                        min_x: 20,
+                        min_y: 20,
+                        max_x: 880,
+                        max_y: 880,
+                    },
+                    scaled_size: ImgSize(1000, 1000),
+                    scaled_offset: ImgSize(1000, 1000),
+                    scale: ImgScale(1.2, 1.2),
+                },
+                blue: ImageDownscalePosition {
+                    full_size: ImgSize(1000, 1000),
+                    full_bbox: BBox {
+                        min_x: 20,
+                        min_y: 20,
+                        max_x: 880,
+                        max_y: 880,
+                    },
+                    scaled_size: ImgSize(1000, 1000),
+                    scaled_offset: ImgSize(1000, 1000),
+                    scale: ImgScale(1.2, 1.2),
+                },
+            };
+
+            let expected = ImgScale(1.2, 1.2);
+            let result = get_minimum_downscale(&test_offsets).unwrap();
+            assert_eq!(result.0, expected.0);
+            assert_eq!(result.1, expected.1);
+        }
+    }
 }
