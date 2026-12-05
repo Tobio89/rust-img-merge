@@ -852,4 +852,60 @@ mod tests {
             assert_eq!(result.b, 128);
         }
     }
+
+    mod validate_bbox {
+        use std::{assert_eq, vec};
+
+        use super::*;
+
+        #[test]
+        fn returns_error_if_input_vec_has_less_than_4_values() {
+            let result = validate_bbox(vec![200, 200, 200]);
+            assert!(result.is_err());
+        }
+
+        #[test]
+        fn returns_error_if_input_vec_has_more_than_4_values() {
+            let result = validate_bbox(vec![200, 200, 200, 100, 5]);
+            assert!(result.is_err());
+        }
+
+        #[test]
+        fn returns_bbox_struct_if_input_vec_has_exactly_4_values() {
+            let result = validate_bbox(vec![100, 200, 300, 400]);
+            assert!(result.is_ok());
+            let bbox = result.unwrap();
+            assert_eq!(bbox.min_x, 100);
+            assert_eq!(bbox.min_y, 200);
+            assert_eq!(bbox.max_x, 300);
+            assert_eq!(bbox.max_y, 400);
+        }
+    }
+
+    mod validate_original_size {
+        use std::{assert_eq, vec};
+
+        use super::*;
+
+        #[test]
+        fn returns_error_if_input_vec_has_less_than_2_values() {
+            let result = validate_original_size(vec![200]);
+            assert!(result.is_err());
+        }
+
+        #[test]
+        fn returns_error_if_input_vec_has_more_than_2_values() {
+            let result = validate_original_size(vec![200, 200, 200]);
+            assert!(result.is_err());
+        }
+
+        #[test]
+        fn returns_imgsize_tuple_if_input_vec_has_exactly_2_values() {
+            let result = validate_original_size(vec![100, 200]);
+            assert!(result.is_ok());
+            let size = result.unwrap();
+            assert_eq!(size.0, 100);
+            assert_eq!(size.1, 200);
+        }
+    }
 }
