@@ -24,12 +24,15 @@ pub enum Commands {
 pub struct BitmaskModeArgs {
     #[arg(short, long = "dry-run", value_parser, default_value = "false")]
     pub dry_run: bool,
+    
     /// Paths to source images
-    #[arg(short, long = "red-path")]
+    #[arg(short, long = "red-path", required = false)]
     pub red_channel_file_path: String,
-    #[arg(short, long = "green-path")]
+
+    #[arg(short, long = "green-path", required = false)]
     pub green_channel_file_path: String,
-    #[arg(short, long = "blue-path")]
+
+    #[arg(short, long = "blue-path", required = false)]
     pub blue_channel_file_path: String,
 
     // Collapse configuration
@@ -41,11 +44,11 @@ pub struct BitmaskModeArgs {
     pub blue_mode: CollapseMode,
 
     // Collapse configuration
-    #[arg(value_parser, num_args = 4, required = true, long = "red-bbox")]
+    #[arg(value_parser, num_args = 4, long = "red-bbox")]
     pub red_bbox: Vec<u32>,
-    #[arg(value_parser, num_args = 4, required = true, long = "green-bbox")]
+    #[arg(value_parser, num_args = 4, long = "green-bbox")]
     pub green_bbox: Vec<u32>,
-    #[arg(value_parser, num_args = 4, required = true, long = "blue-bbox")]
+    #[arg(value_parser, num_args = 4, long = "blue-bbox")]
     pub blue_bbox: Vec<u32>,
 
     /// WSI Size

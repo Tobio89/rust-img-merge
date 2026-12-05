@@ -23,7 +23,7 @@ pub enum CollapseColor {
     Blue,
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub enum CollapseMode {
     Bitmask,
     Heatmap,
@@ -105,19 +105,34 @@ pub fn do_bitmask_mode(cli: app::BitmaskModeArgs) {
        green: tissue segmentation, contains one sub-color. It is a bit bigger than the others. It is not used in the app.
        blue: heatmap, contains 0-101 values for jet heatmap data.
     */
-    let red_file_exists = Path::new(&cli.red_channel_file_path).exists();
-    let green_file_exists = Path::new(&cli.green_channel_file_path).exists();
-    let blue_file_exists = Path::new(&cli.blue_channel_file_path).exists();
 
-    if !red_file_exists {
-        panic!("Red channel file does not exist.");
+    let config = CollapseConfig {
+        red: cli.red_mode,
+        green: cli.green_mode,
+        blue: cli.blue_mode,
+    };
+
+    if config.red != CollapseMode::Skip {
+        let red_file_exists = Path::new(&cli.red_channel_file_path).exists();
+        if !red_file_exists {
+            panic!("Red channel file does not exist.");
+        }
     }
-    if !green_file_exists {
-        panic!("Green channel file does not exist.");
+
+    if config.green != CollapseMode::Skip {
+        let green_file_exists = Path::new(&cli.green_channel_file_path).exists();
+        if !green_file_exists {
+            panic!("Green channel file does not exist.");
+        }
     }
-    if !blue_file_exists {
-        panic!("Blue channel file does not exist.");
+
+    if config.blue != CollapseMode::Skip {
+        let blue_file_exists = Path::new(&cli.blue_channel_file_path).exists();
+        if !blue_file_exists {
+            panic!("Blue channel file does not exist.");
+        }
     }
+
 
     // Prepare image locations
     let args = SourceArgs {
@@ -126,11 +141,7 @@ pub fn do_bitmask_mode(cli: app::BitmaskModeArgs) {
         blue: cli.blue_channel_file_path,
     };
 
-    let config = CollapseConfig {
-        red: cli.red_mode,
-        green: cli.green_mode,
-        blue: cli.blue_mode,
-    };
+
 
     let image_bbox_config = ImageBBoxes {
         red: validate_bbox(cli.red_bbox).expect("Invalid red bbox"),
