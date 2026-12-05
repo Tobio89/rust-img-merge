@@ -751,4 +751,33 @@ mod tests {
             assert_eq!(bit_ize(8), 128);
         }
     }
+
+    mod convert_color_value {
+        use std::assert_eq;
+
+        use super::*;
+
+        #[test]
+        fn returns_bit_ized_value_for_mode_bitmask() {
+            assert_eq!(convert_color_value(8, &CollapseMode::Bitmask), 128);
+            assert_eq!(convert_color_value(3, &CollapseMode::Bitmask), 4);
+        }
+
+        #[test]
+        fn returns_0_for_mode_skip() {
+            assert_eq!(convert_color_value(8, &CollapseMode::Skip), 0);
+        }
+
+        #[test]
+        fn returns_given_value_as_is_for_mode_heatmap() {
+            assert_eq!(convert_color_value(37, &CollapseMode::Heatmap), 37);
+            assert_eq!(convert_color_value(222, &CollapseMode::Heatmap), 222);
+        }
+
+        #[test]
+        fn returns_given_value_as_is_for_mode_pass_through() {
+            assert_eq!(convert_color_value(37, &CollapseMode::PassThrough), 37);
+            assert_eq!(convert_color_value(222, &CollapseMode::PassThrough), 222);
+        }
+    }
 }
