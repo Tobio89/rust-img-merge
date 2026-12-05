@@ -720,4 +720,35 @@ mod tests {
             assert_eq!(result.1, expected.1);
         }
     }
+
+    mod bit_ize {
+        use std::assert_eq;
+
+        use super::*;
+
+        #[test]
+        fn returns_0_if_input_is_0() {
+            assert_eq!(bit_ize(0), 0);
+        }
+
+        #[test]
+        fn returns_1_if_input_is_1() {
+            assert_eq!(bit_ize(1), 1);
+        }
+
+        #[test]
+        fn returns_2_if_input_is_2() {
+            assert_eq!(bit_ize(2), 2);
+        }
+
+        #[test]
+        fn returns_4_if_input_is_3() {
+            assert_eq!(bit_ize(3), 4);
+        }
+
+        #[test]
+        fn returns_128_if_input_is_8() {
+            assert_eq!(bit_ize(8), 128);
+        }
+    }
 }
