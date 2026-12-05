@@ -132,15 +132,12 @@ pub fn do_bitmask_mode(cli: app::BitmaskModeArgs) {
         }
     }
 
-
     // Prepare image locations
     let args = SourceArgs {
         red: cli.red_channel_file_path,
         green: cli.green_channel_file_path,
         blue: cli.blue_channel_file_path,
     };
-
-
 
     let image_bbox_config = ImageBBoxes {
         red: validate_bbox(cli.red_bbox).expect("Invalid red bbox"),
@@ -671,6 +668,54 @@ mod tests {
 
             let expected = ImgScale(1.2, 1.2);
             let result = get_minimum_downscale(&test_offsets).unwrap();
+            assert_eq!(result.0, expected.0);
+            assert_eq!(result.1, expected.1);
+        }
+    }
+
+    mod get_downscaled_size_of_original {
+        use super::*;
+
+        #[test]
+        fn down_scales_image_size_by_given_scale() {
+            let original_scale_value = ImgSize(2000, 2000);
+            let scale_amount = ImgScale(2.0, 2.0);
+
+            let expected = ImgSize(1000, 1000);
+            let result = get_downscaled_size_of_original(original_scale_value, scale_amount);
+            assert_eq!(result.0, expected.0);
+            assert_eq!(result.1, expected.1);
+        }
+
+        #[test]
+        fn returns_floor_value_if_scale_value_is_not_a_factor() {
+            let original_scale_value = ImgSize(3000, 3000);
+            let scale_amount = ImgScale(7.0, 7.0);
+
+            let expected = ImgSize(428, 428);
+            let result = get_downscaled_size_of_original(original_scale_value, scale_amount);
+            assert_eq!(result.0, expected.0);
+            assert_eq!(result.1, expected.1);
+        }
+
+        #[test]
+        fn scales_width_and_height_independently() {
+            let original_scale_value = ImgSize(3000, 3000);
+            let scale_amount = ImgScale(7.0, 2.0);
+
+            let expected = ImgSize(428, 1500);
+            let result = get_downscaled_size_of_original(original_scale_value, scale_amount);
+            assert_eq!(result.0, expected.0);
+            assert_eq!(result.1, expected.1);
+        }
+
+        #[test]
+        fn scales_with_a_float_scale_value() {
+            let original_scale_value = ImgSize(5000, 5000);
+            let scale_amount = ImgScale(2.5, 2.5);
+
+            let expected = ImgSize(2000, 2000);
+            let result = get_downscaled_size_of_original(original_scale_value, scale_amount);
             assert_eq!(result.0, expected.0);
             assert_eq!(result.1, expected.1);
         }
