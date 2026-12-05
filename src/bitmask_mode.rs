@@ -780,4 +780,76 @@ mod tests {
             assert_eq!(convert_color_value(222, &CollapseMode::PassThrough), 222);
         }
     }
+
+    mod collapse_grey_to_color {
+        use std::assert_eq;
+
+        use super::*;
+
+        #[test]
+        fn applies_passthrough_pixel_color_to_specified_color_channel_only() {
+            let case_pixel = ril::Rgba {
+                r: 200,
+                g: 200,
+                b: 200,
+                a: 200,
+            };
+
+            let case_config = CollapseConfig {
+                red: CollapseMode::PassThrough,
+                blue: CollapseMode::Skip,
+                green: CollapseMode::Skip,
+            };
+
+            let result = collapse_grey_to_color(case_pixel, CollapseColor::Red, &case_config);
+
+            assert_eq!(result.r, 200);
+            assert_eq!(result.g, 0);
+            assert_eq!(result.b, 0);
+        }
+
+        #[test]
+        fn applies_bitmask_pixel_color_to_specified_color_channel_only() {
+            let case_pixel = ril::Rgba {
+                r: 200,
+                g: 200,
+                b: 8,
+                a: 200,
+            };
+
+            let case_config = CollapseConfig {
+                red: CollapseMode::Skip,
+                green: CollapseMode::Skip,
+                blue: CollapseMode::Bitmask,
+            };
+
+            let result = collapse_grey_to_color(case_pixel, CollapseColor::Blue, &case_config);
+
+            assert_eq!(result.r, 0);
+            assert_eq!(result.g, 0);
+            assert_eq!(result.b, 128);
+        }
+
+        #[test]
+        fn ignores_config_for_other_color_channels_not_specified() {
+            let case_pixel = ril::Rgba {
+                r: 200,
+                g: 200,
+                b: 8,
+                a: 200,
+            };
+
+            let case_config = CollapseConfig {
+                red: CollapseMode::Heatmap,
+                green: CollapseMode::Skip,
+                blue: CollapseMode::Bitmask,
+            };
+
+            let result = collapse_grey_to_color(case_pixel, CollapseColor::Blue, &case_config);
+
+            assert_eq!(result.r, 0);
+            assert_eq!(result.g, 0);
+            assert_eq!(result.b, 128);
+        }
+    }
 }
