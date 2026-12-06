@@ -334,3 +334,144 @@ mod validate_original_size {
         assert_eq!(size.1, 200);
     }
 }
+
+mod calculate_img_offset {
+    use std::assert_eq;
+
+    use super::*;
+    #[test]
+    fn returns_correct_true_height_and_width() {
+        let result = calculate_img_offset(
+            10000,
+            10000,
+            BBox {
+                min_x: (1000),
+                min_y: (1000),
+                max_x: (9000),
+                max_y: (9000),
+            },
+        );
+        assert_eq!(result.full_size, ImgSize(8000, 8000));
+    }
+
+    #[test]
+    fn bbox_is_returned_as_is() {
+        let expected = BBox {
+            min_x: (1000),
+            min_y: (1000),
+            max_x: (9000),
+            max_y: (9000),
+        };
+
+        let result = calculate_img_offset(
+            10000,
+            10000,
+            BBox {
+                min_x: (1000),
+                min_y: (1000),
+                max_x: (9000),
+                max_y: (9000),
+            },
+        );
+
+        assert_eq!(result.full_bbox.max_x, expected.max_x);
+        assert_eq!(result.full_bbox.max_y, expected.max_y);
+        assert_eq!(result.full_bbox.min_x, expected.min_x);
+        assert_eq!(result.full_bbox.min_y, expected.min_y);
+    }
+
+    #[test]
+    fn scaled_size_property_matches_img_height_and_width_as_is() {
+        let expected = ImgSize(10000, 10000);
+        let result = calculate_img_offset(
+            10000,
+            10000,
+            BBox {
+                min_x: (1000),
+                min_y: (1000),
+                max_x: (9000),
+                max_y: (9000),
+            },
+        );
+
+        assert_eq!(result.scaled_size, expected);
+    }
+
+    #[test]
+    fn correctly_calculates_scale_value() {
+        let expected = ImgScale(0.8, 0.8);
+
+        let result = calculate_img_offset(
+            10000,
+            10000,
+            BBox {
+                min_x: (1000),
+                min_y: (1000),
+                max_x: (9000),
+                max_y: (9000),
+            },
+        );
+
+        assert_eq!(result.scale, expected);
+    }
+
+    #[test]
+    fn correctly_calculates_scale_of_offset() {
+        let expected = ImgSize(1250, 1250);
+
+        let result = calculate_img_offset(
+            10000,
+            10000,
+            BBox {
+                min_x: (1000),
+                min_y: (1000),
+                max_x: (9000),
+                max_y: (9000),
+            },
+        );
+
+        assert_eq!(result.scaled_offset, expected);
+    }
+}
+
+mod calculate_target_size_for_scaled_image {
+    use std::assert_eq;
+
+    use super::*;
+
+    #[test]
+    fn scales_a_8000sq_bbox_to_16000_for_scale_of_0_point_5() {
+        let case_image = calculate_img_offset(
+            10000,
+            10000,
+            BBox {
+                min_x: (1000),
+                min_y: (1000),
+                max_x: (9000),
+                max_y: (9000),
+            },
+        );
+
+        let result = calculate_target_size_for_scaled_image(case_image, ImgScale(0.5, 0.5));
+
+        assert_eq!(result.target_size, ImgSize(16000, 16000));
+    }
+
+    #[test]
+    fn scales_a_1000_offset_to_2000_for_scale_of_0_point_5() {
+        let case_image = calculate_img_offset(
+            10000,
+            10000,
+            BBox {
+                min_x: (1000),
+                min_y: (1000),
+                max_x: (9000),
+                max_y: (9000),
+            },
+        );
+
+        let result = calculate_target_size_for_scaled_image(case_image, ImgScale(0.5, 0.5));
+
+        assert_eq!(result.target_offset, ImgSize(2000, 2000));
+    }
+}

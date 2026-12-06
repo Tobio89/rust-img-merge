@@ -529,6 +529,9 @@ fn validate_original_size(size: Vec<u32>) -> Result<ImgSize, std::io::Error> {
 /// # Calculate Img Offset
 /// Given an image height, image width, and a BBox, return an ImageDownscalePosition.
 ///
+/// Used to position a smaller image inside a larger image, it returns a struct containing
+/// all information needed to achieve this.
+///
 /// This function produces an ImageDownscalePosition, which contains information about the image's size, offset, and scale, in both full and scaled versions.
 fn calculate_img_offset(img_height: u32, img_width: u32, img_bbox: BBox) -> ImageDownscalePosition {
     let true_width = img_bbox.max_x - img_bbox.min_x;
