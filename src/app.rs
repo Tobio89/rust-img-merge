@@ -3,7 +3,6 @@ use clap::{command, Parser, Subcommand};
 use crate::bitmask_mode::CollapseMode;
 use crate::one_bit_collapse_mode::OneBitDestinationChannel;
 
-
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 #[command(propagate_version = true)]
@@ -24,7 +23,7 @@ pub enum Commands {
 pub struct BitmaskModeArgs {
     #[arg(short, long = "dry-run", value_parser, default_value = "false")]
     pub dry_run: bool,
-    
+
     /// Paths to source images
     #[arg(short, long = "red-path", required = false)]
     pub red_channel_file_path: String,
@@ -64,7 +63,6 @@ pub struct BitmaskModeArgs {
     pub output_file: String,
 }
 
-
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 #[command(propagate_version = true)]
@@ -78,7 +76,7 @@ pub struct OneBitCollapseModeArgs {
     /// Do not write any images
     #[arg(short, long = "dry-run", value_parser, default_value = "false")]
     pub dry_run: bool,
-    
+
     /// Destination channel to collapse to
     #[arg(long = "destination-channel", value_enum, default_value = "red")]
     pub destination_channel: OneBitDestinationChannel,
@@ -91,13 +89,10 @@ pub struct OneBitCollapseModeArgs {
     pub source_image_paths: Vec<String>,
 }
 
-
-
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 #[command(propagate_version = true)]
 pub struct DZISplitModeArgs {
-
     /// Path to source image
     #[arg(short, long = "input-image", required = true)]
     pub input_image: String,
@@ -119,11 +114,10 @@ pub struct DZISplitModeArgs {
     pub layer_to_prepare: u32,
 
     /// Apply bilinear filtering or not
-    #[arg(short='f', long = "filter-smoothing", default_value = "false")]
+    #[arg(short = 'f', long = "filter-smoothing", default_value = "false")]
     pub filter_smoothing: bool,
 
     /// Generate metadata file
     #[arg(short, long = "generate-metadata-file", default_value = "true")]
     pub generate_metadata_file: bool,
-    
 }
