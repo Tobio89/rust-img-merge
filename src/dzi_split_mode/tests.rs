@@ -50,3 +50,22 @@ mod get_file_name {
         assert_eq!(get_file_name(1, 2, 3, "mars"), "mars_3_2_1");
     }
 }
+
+mod prepare_metadata_content {
+    use super::*;
+
+    #[test]
+    fn prepares_correct_metadata_content() {
+        let expected_1 = "<Image TileSize=\"256\" Overlap=\"0\" Format=\"png\" MinLevel=\"0\" MaxLevel=\"12\" xmlns=\"http://schemas.microsoft.com/deepzoom/2008\"><Size Width=\"102400\" Height=\"102400\" /></Image>";
+        let expected_2 = "<Image TileSize=\"256\" Overlap=\"128\" Format=\"png\" MinLevel=\"3\" MaxLevel=\"12\" xmlns=\"http://schemas.microsoft.com/deepzoom/2008\"><Size Width=\"102400\" Height=\"102400\" /></Image>";
+        assert_eq!(
+            prepare_metadata_content(256, 0, 0, 12, 102400, 102400),
+            expected_1
+        );
+
+        assert_eq!(
+            prepare_metadata_content(256, 128, 3, 12, 102400, 102400),
+            expected_2
+        );
+    }
+}
