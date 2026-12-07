@@ -137,4 +137,50 @@ mod prepare_scaled_tile {
             );
         }
     }
+    #[test]
+
+    fn missing_tiles_replaced_with_black() {
+        let expected = get_image_or_blank(4, 0, 5, "mars-d4-annotated-rg", 256, "./test_files");
+        let result =
+            prepare_scaled_tile(4, 0, 5, "mars-d4-annotated-rg", 256, "./test_files", false);
+
+        let test_pixels: Vec<PixelPair> = vec![
+            PixelPair(12, 12),
+            PixelPair(100, 100),
+            PixelPair(54, 54),
+            PixelPair(111, 211),
+            PixelPair(99, 3),
+            PixelPair(46, 77),
+            PixelPair(69, 51),
+            PixelPair(36, 98),
+        ];
+
+        for pair in test_pixels.iter() {
+            let expected_pixel = expected.get_pixel(pair.0, pair.1).unwrap();
+            let result_pixel = result.get_pixel(pair.0, pair.1).unwrap();
+
+            assert!(
+                expected_pixel.r == result_pixel.r
+                    || expected_pixel.g == result_pixel.g
+                    || expected_pixel.b == result_pixel.b,
+                "Expected pixels to match but they didn't"
+            );
+        }
+
+        let test_black_pixels: Vec<PixelPair> = vec![
+            PixelPair(200, 200),
+            PixelPair(230, 200),
+            PixelPair(244, 244),
+            PixelPair(211, 211),
+        ];
+
+        for pair in test_black_pixels.iter() {
+            let result_pixel = result.get_pixel(pair.0, pair.1).unwrap();
+
+            assert!(
+                result_pixel.r == 0 || result_pixel.g == 0 || result_pixel.b == 0,
+                "Expected a black pixel, got a real image"
+            );
+        }
+    }
 }
