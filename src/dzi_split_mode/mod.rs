@@ -148,6 +148,10 @@ pub fn do_dzi_split_mode(cli: app::DZISplitModeArgs) {
     }
 }
 
+/// ## calculate_zoom_levels
+/// Calculates the number of zoom levels for a given tile_size and image size.
+///
+/// If the tile size is x, this is how many zoom layers can fit in the max dimensions
 fn calculate_zoom_levels(height: u32, width: u32, tile_size: u32) -> u32 {
     let mut h = height;
     let mut w = width;
