@@ -69,3 +69,34 @@ mod prepare_metadata_content {
         );
     }
 }
+
+mod get_image_or_blank {
+    use super::*;
+
+    #[test]
+    fn gets_existing_image_tile_data() {
+        let result_1 = get_image_or_blank(6, 10, 17, "mars", 256, "./test_files");
+        let pixel_1 = result_1.get_pixel(128, 128).unwrap();
+        assert!(
+            pixel_1.r != 0 || pixel_1.g != 0 || pixel_1.b != 0,
+            "Expected a real image, got a black fallback"
+        );
+
+        let result_2 = get_image_or_blank(6, 13, 8, "annotated", 256, "./test_files");
+        let pixel_2 = result_2.get_pixel(128, 128).unwrap();
+        assert!(
+            pixel_2.r != 0 || pixel_2.g != 0 || pixel_2.b != 0,
+            "Expected a real image, got a black fallback"
+        );
+    }
+
+    #[test]
+    fn gets_black_tile_if_file_does_not_exist() {
+        let result_1 = get_image_or_blank(6, 10, 17, "annotated", 256, "./test_files");
+        let pixel_1 = result_1.get_pixel(128, 128).unwrap();
+        assert!(
+            pixel_1.r == 0 || pixel_1.g == 0 || pixel_1.b == 0,
+            "Expected a black image, got a real image"
+        );
+    }
+}
