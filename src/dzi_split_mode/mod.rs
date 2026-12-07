@@ -134,15 +134,16 @@ pub fn do_dzi_split_mode(cli: app::DZISplitModeArgs) {
         }
 
         if should_generate_metadata_file {
-            generate_metadata_file(
+            let metadata_content = prepare_metadata_content(
                 tile_size,
                 0,
                 0,
                 dzi_dimensions.zoom_levels,
                 width,
                 height,
-                &output_folder,
             );
+
+            write_metadata_file(metadata_content, &output_folder);
         }
     }
 }
@@ -303,18 +304,26 @@ fn prepare_scaled_layer(
     }
 }
 
-fn generate_metadata_file(
+/// ## prepare_metadata_content
+/// Takes the required metadata file parameters and returns the XML file content as a string.
+fn prepare_metadata_content(
     tile_size: u32,
     overlap: u32,
     min_level: u32,
     max_level: u32,
     width: u32,
     height: u32,
-    output_folder: &str,
-) {
+) -> String {
+    return format!("<Image TileSize=\"{}\" Overlap=\"{}\" Format=\"png\" MinLevel=\"{}\" MaxLevel=\"{}\" xmlns=\"http://schemas.microsoft.com/deepzoom/2008\"><Size Width=\"{}\" Height=\"{}\" /></Image>", tile_size, overlap, min_level, max_level, width, height);
+}
+
+/// ## write_metadata_file
+/// Creates the metadata file, and writes the content to it.
+fn write_metadata_file(metadata_content: String, output_folder: &str) {
     let metadata_file = format!("{}/metadata.xml", output_folder);
     let mut file = File::create(metadata_file).expect("Error creating metadata file");
-    file.write_all(format!("<Image TileSize=\"{}\" Overlap=\"{}\" Format=\"png\" MinLevel=\"{}\" MaxLevel=\"{}\" xmlns=\"http://schemas.microsoft.com/deepzoom/2008\"><Size Width=\"{}\" Height=\"{}\" /></Image>", tile_size, overlap, min_level, max_level, width, height).as_bytes()).expect("Error writing metadata to file");
+    file.write_all(metadata_content.as_bytes())
+        .expect("Error writing metadata to file");
 }
 
 #[cfg(test)]
