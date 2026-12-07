@@ -34,3 +34,19 @@ mod calculate_zoom_levels {
         assert_eq!(calculate_zoom_levels(6000, 10000, 128), 7);
     }
 }
+
+mod get_file_name {
+    use super::*;
+
+    #[test]
+    fn prepares_file_name_without_prefix() {
+        assert_eq!(get_file_name(4, 4, 4, ""), "4_4_4");
+        assert_eq!(get_file_name(1, 2, 3, ""), "3_2_1");
+    }
+
+    #[test]
+    fn prepares_file_name_with_prefix() {
+        assert_eq!(get_file_name(4, 4, 4, "mars"), "mars_4_4_4");
+        assert_eq!(get_file_name(1, 2, 3, "mars"), "mars_3_2_1");
+    }
+}
