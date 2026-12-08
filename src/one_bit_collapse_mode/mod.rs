@@ -1,5 +1,5 @@
-use std::path::Path;
 use ril::{Image, Rgba};
+use std::path::Path;
 
 use clap::{builder::PossibleValue, ValueEnum};
 
@@ -28,8 +28,6 @@ impl ValueEnum for OneBitDestinationChannel {
         }
     }
 }
-
-
 
 pub fn do_one_bit_collapse_mode(cli: app::OneBitCollapseModeArgs) {
     println!("Doing One Bit Collapse mode...");
@@ -61,7 +59,12 @@ pub fn do_one_bit_collapse_mode(cli: app::OneBitCollapseModeArgs) {
     let mut destination_image = Image::new(
         loaded_images[0].width(),
         loaded_images[0].height(),
-        Rgba { r: 0, g: 0, b: 0, a: 0 },
+        Rgba {
+            r: 0,
+            g: 0,
+            b: 0,
+            a: 0,
+        },
     );
 
     println!("Mapping pixels...");
@@ -69,8 +72,7 @@ pub fn do_one_bit_collapse_mode(cli: app::OneBitCollapseModeArgs) {
         let mut total: u8 = 0;
 
         for i in 0..loaded_images.len() {
-
-            let i_u8:u8 = i.try_into().expect("index out of range for loaded_images");
+            let i_u8: u8 = i.try_into().expect("index out of range for loaded_images");
             let px = &loaded_images[i].get_pixel(x, y).unwrap_or(&ril::Rgba {
                 r: 0,
                 g: 0,
@@ -84,7 +86,6 @@ pub fn do_one_bit_collapse_mode(cli: app::OneBitCollapseModeArgs) {
 
         let new_px = write_val_to_pixel_channel(total, cli.destination_channel);
         return new_px;
-
     });
     println!("Pixels mapped.");
 
@@ -94,11 +95,11 @@ pub fn do_one_bit_collapse_mode(cli: app::OneBitCollapseModeArgs) {
     }
 
     println!("Saving image...");
-    destination_image.save(ril::ImageFormat::Png, cli.output_file).expect("could not save image");
+    destination_image
+        .save(ril::ImageFormat::Png, cli.output_file)
+        .expect("could not save image");
     println!("....and done!");
-
 }
-
 
 fn get_bit_value(val: u8) -> u8 {
     if val >= 8 {
@@ -107,13 +108,12 @@ fn get_bit_value(val: u8) -> u8 {
     return (2 as u8).pow(val as u32);
 }
 
-
-fn write_val_to_pixel_channel(val:u8, channel:OneBitDestinationChannel) -> ril::Rgba {
+fn write_val_to_pixel_channel(val: u8, channel: OneBitDestinationChannel) -> ril::Rgba {
     let mut result = ril::Rgba {
-        r:0,
-        g:0,
-        b:0,
-        a:255
+        r: 0,
+        g: 0,
+        b: 0,
+        a: 255,
     };
 
     match channel {
@@ -121,10 +121,10 @@ fn write_val_to_pixel_channel(val:u8, channel:OneBitDestinationChannel) -> ril::
         OneBitDestinationChannel::Green => result.g = val,
         OneBitDestinationChannel::Blue => result.b = val,
     }
-    return result
+    return result;
 }
 
-/* 
+/*
 
 1 - check all the files exist
     - if not, panic
