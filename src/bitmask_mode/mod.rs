@@ -93,7 +93,6 @@ pub struct ImgSize(u32, u32);
 pub struct ImgScale(f32, f32);
 
 pub fn do_bitmask_mode(cli: app::BitmaskModeArgs) {
-
     let dry_run = cli.dry_run;
 
     if dry_run {
@@ -133,15 +132,12 @@ pub fn do_bitmask_mode(cli: app::BitmaskModeArgs) {
         }
     }
 
-
     // Prepare image locations
     let args = SourceArgs {
         red: cli.red_channel_file_path,
         green: cli.green_channel_file_path,
         blue: cli.blue_channel_file_path,
     };
-
-
 
     let image_bbox_config = ImageBBoxes {
         red: validate_bbox(cli.red_bbox).expect("Invalid red bbox"),
@@ -467,9 +463,9 @@ fn collapse_grey_to_color(
 /// Given an 8-bit number and a CollapseMode, return a new 8-bit number.
 ///
 /// This function is used to convert an indexed colour to a bitmasked colour.
-/// 
+///
 /// It can also pass the value through unchanged, in case of heatmap, or pass through.
-/// 
+///
 /// It can also skip the value entirely by returning 0.
 fn convert_color_value(value: u8, mode: &CollapseMode) -> u8 {
     match mode {
@@ -533,6 +529,9 @@ fn validate_original_size(size: Vec<u32>) -> Result<ImgSize, std::io::Error> {
 /// # Calculate Img Offset
 /// Given an image height, image width, and a BBox, return an ImageDownscalePosition.
 ///
+/// Used to position a smaller image inside a larger image, it returns a struct containing
+/// all information needed to achieve this.
+///
 /// This function produces an ImageDownscalePosition, which contains information about the image's size, offset, and scale, in both full and scaled versions.
 fn calculate_img_offset(img_height: u32, img_width: u32, img_bbox: BBox) -> ImageDownscalePosition {
     let true_width = img_bbox.max_x - img_bbox.min_x;
@@ -574,3 +573,6 @@ fn calculate_target_size_for_scaled_image(
         ),
     };
 }
+
+#[cfg(test)]
+mod tests;
