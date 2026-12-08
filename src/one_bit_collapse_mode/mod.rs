@@ -124,6 +124,9 @@ fn write_val_to_pixel_channel(val: u8, channel: OneBitDestinationChannel) -> ril
     return result;
 }
 
+#[cfg(test)]
+mod tests;
+
 /*
 
 1 - check all the files exist

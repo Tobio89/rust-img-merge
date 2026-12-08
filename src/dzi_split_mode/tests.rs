@@ -95,7 +95,7 @@ mod get_image_or_blank {
         let result_1 = get_image_or_blank(6, 10, 17, "annotated", 256, "./test_files");
         let pixel_1 = result_1.get_pixel(128, 128).unwrap();
         assert!(
-            pixel_1.r == 0 || pixel_1.g == 0 || pixel_1.b == 0,
+            pixel_1.r == 0 && pixel_1.g == 0 && pixel_1.b == 0,
             "Expected a black image, got a real image"
         );
     }
@@ -178,7 +178,7 @@ mod prepare_scaled_tile {
             let result_pixel = result.get_pixel(pair.0, pair.1).unwrap();
 
             assert!(
-                result_pixel.r == 0 || result_pixel.g == 0 || result_pixel.b == 0,
+                result_pixel.r == 0 && result_pixel.g == 0 && result_pixel.b == 0,
                 "Expected a black pixel, got a real image"
             );
         }
